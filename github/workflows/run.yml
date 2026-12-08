@@ -1,0 +1,28 @@
+name: Iron Price Monitor
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install libraries
+        run: pip install requests beautifulsoup4 lxml
+      - name: Run script
+        run: python bot.py
+      - name: Save history
+        run: |
+          git config --local user.email "bot@github.com"
+          git config --local user.name "PriceBot"
+          git add seen.json
+          git commit -m "update seen" || exit 0
+          git push
